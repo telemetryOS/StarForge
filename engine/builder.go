@@ -626,12 +626,15 @@ func (b *Builder) resolvePkgRels(ctx *actions.BuildContext, verbose bool) error 
 		return err
 	}
 	for i, pkg := range ctx.Packages {
-		if pkg.Version == "" || strings.Contains(pkg.Version, "-") {
+		if pkg.Version == "" {
 			continue
 		}
 		archive := backend.Archive()
 		if archive == nil {
 			return fmt.Errorf("distribution %q does not define a package archive; cannot resolve %s=%s", backend.Distribution(), pkg.Name, pkg.Version)
+		}
+		if strings.Contains(pkg.Version, "-") {
+			continue
 		}
 		resolved, err := resolveLatestPkgrel(pkg.Name, pkg.Version, archive)
 		if err != nil {

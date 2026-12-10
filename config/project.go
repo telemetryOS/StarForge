@@ -29,11 +29,18 @@ type Target struct {
 	Layers     []string          `yaml:"layers"`
 	Platform   platform.Spec     `yaml:"platform,omitempty"`
 	QEMU       *QEMUConfig       `yaml:"qemu,omitempty"`
+	// Arch is the target machine architecture: "x86_64" (default) for
+	// Arch Linux or "aarch64" for Arch Linux ARM.
+	Arch string `yaml:"arch,omitempty"`
 }
 
 // ResolvedPlatform returns the target platform with defaults applied.
 func (t Target) ResolvedPlatform() platform.Spec {
-	return t.Platform.Resolve()
+	spec := t.Platform
+	if spec.Architecture == "" {
+		spec.Architecture = platform.Architecture(t.Arch)
+	}
+	return spec.Resolve()
 }
 
 // QEMUConfig holds QEMU virtual machine configuration for a target.
@@ -117,7 +124,7 @@ func (p *Project) Validate() error {
 		if len(target.Layers) == 0 {
 			return fmt.Errorf("target %q has no layers", name)
 		}
-		if err := target.Platform.Validate(); err != nil {
+		if err := target.ResolvedPlatform().Validate(); err != nil {
 			return fmt.Errorf("target %q platform: %w", name, err)
 		}
 	}

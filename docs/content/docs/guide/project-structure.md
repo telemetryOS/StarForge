@@ -62,6 +62,11 @@ Each target is a named build profile with an ordered list of layers and optional
 | `env` | map | No | Environment variables passed to `run` and `layer-run` scripts. Values support `${{ var }}` substitution against target `args`. |
 | `platform` | object | No | Target architecture, machine, and distribution. Defaults to `x86_64`, `generic-uefi`, and `archlinux`. |
 | `qemu` | object | No | QEMU configuration for `starforge run` (additional disks, memory, etc.). |
+| `arch` | string | No | Target machine architecture: `x86_64` (default, Arch Linux) or `aarch64` (Arch Linux ARM). Selects the mirror, repo layout, keyring, and pacman.conf used by the packages phase. |
+
+Note that pinned packages (`pacman-add` entries with a `name=version` value) require a versioned package archive; Arch Linux ARM has none, so a target with `arch: aarch64` must use unpinned packages only.
+
+Building a target whose `arch` differs from the build host requires binfmt emulation (qemu-user, e.g. `qemu-user-static` with binfmt registration), because build phases chroot into the target rootfs. The build fails with an explicit error when emulation is missing. The build host itself must be x86_64: StarForge's vendored build toolchain (bash, pacman, pacstrap) is x86_64 Arch Linux.
 
 Platform selection is part of the target, not the build host:
 

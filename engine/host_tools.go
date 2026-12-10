@@ -17,7 +17,7 @@ type VendoredHostTools struct{}
 
 // Ensure prepares the requested vendored tool groups.
 func (VendoredHostTools) Ensure(groups ...string) error {
-	return EnsureDeps(groups...)
+	return EnsureDeps("", groups...)
 }
 
 // SystemHostTools uses tools already installed in the execution environment.

@@ -199,7 +199,7 @@ func installFromArchive(rootfs string, pkg actions.Package, archive *distributio
 // e.g. version "5.85" with entries 5.85-1, 5.85-2 → returns "5.85-2".
 func resolveLatestPkgrel(name, version string, archive *distribution.Archive) (string, error) {
 	dirURL := fmt.Sprintf("%s/%s/%s/", archive.BaseURL, string(name[0]), name)
-	resp, err := http.Get(dirURL)
+	resp, err := httpClient().Get(dirURL)
 	if err != nil {
 		return "", fmt.Errorf("fetching archive listing for %s: %w", name, err)
 	}
